@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Money Master Jr — Earn, Spend, Save! (v1.3 — Assets, Skills, Parent Mode)</title>
+  <meta name="description" content="Kids' money game: earn by doing jobs, buy fun items, save toward a goal — now with Assets (passive income), Skills (multipliers), Parent Mode chart/export, Ask‑Spencer mentor, and badges. 100% browser." />
+  <style>
+    :root{--sky:#c8f0ff;--sun:#fff4a8;--grass:#d5ffd3;--panel:#ffffff;--ink:#223;--muted:#667;--gold:#ffd24a;--green:#21c07a;--red:#ff6b81;--blue:#6aa7ff;--line:rgba(0,0,0,.08);--shadow:0 14px 40px rgba(50,80,120,.15)}
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;font-family:ui-rounded,system-ui,Segoe UI,Inter,Arial}
+    body{background:linear-gradient(180deg,var(--sky),var(--sun) 60%,var(--grass));color:var(--ink)}
+    .wrap{max-width:1100px;margin:0 auto;padding:20px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+    h1{margin:0;font-size:clamp(22px,4vw,36px)}
+    .muted{color:var(--muted)}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+    .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+    @media (max-width:1000px){.grid{grid-template-columns:1fr}}
+    .pane{padding:16px}
+
+    .bank{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+    .pig{width:62px;height:48px;border-radius:14px;background:linear-gradient(135deg,#ffc4d8,#ff90b4);position:relative;box-shadow:inset 0 -6px 0 #ff7aa8}
+    .pig:before{content:'';position:absolute;right:6px;top:18px;width:12px;height:8px;border-radius:10px;background:#0002}
+    .pig:after{content:'';position:absolute;left:-8px;top:16px;width:12px;height:12px;border-radius:2px;background:#ff90b4}
+    .meter{flex:1;height:14px;border-radius:9px;background:#eef3ff;border:1px solid var(--line);overflow:hidden}
+    .meter>div{height:100%;background:linear-gradient(90deg,#6ee7b7,#34d399);transition:width .3s ease}
+
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+    @media (max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+    .stat{background:#f7fbff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+    .stat b{display:block;font-size:12px;color:#556}
+    .big{font-size:28px;font-weight:900}
+
+    .btn{appearance:none;border:none;border-radius:12px;padding:12px 16px;font-weight:800;cursor:pointer;box-shadow:var(--shadow)}
+    .btn.work{background:linear-gradient(135deg,#a7f3d0,#34d399);color:#063}
+    .btn.shop{background:linear-gradient(135deg,#fde68a,#fca5a5);color:#642}
+    .btn.save{background:linear-gradient(135deg,#93c5fd,#6ee7b7);color:#134}
+    .btn.small{padding:8px 10px;font-weight:700}
+    .btn.primary{background:linear-gradient(135deg,#93c5fd,#6aa7ff);color:#113}
+
+    .jobs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    @media (max-width:700px){.jobs{grid-template-columns:1fr 1fr}}
+    .job{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+
+    .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width:900px){.cols{grid-template-columns:1fr}}
+    .box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+    .box h3{margin:6px 0 8px}
+
+    .shop{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+    @media (max-width:700px){.shop{grid-template-columns:1fr 1fr}}
+    .item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;place-items:center;text-align:center}
+    .price{font-weight:900;color:#864}
+    .emptyShop{padding:14px;border:1px dashed #ccd7ff;border-radius:12px;background:#f9fbff}
+
+    .asset{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fbfeff}
+    .asset small{color:#556}
+    .skill{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fff7fb}
+
+    .badges{display:flex;gap:8px;flex-wrap:wrap}
+    .badge{border:1px solid var(--line);background:#f7fbff;padding:6px 10px;border-radius:999px;font-size:12px}
+
+    .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 14px;border-radius:10px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:50}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+
+    /* Ask‑Spencer */
+    .askBtn{position:fixed;right:18px;bottom:18px;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:#101a2a;color:#fff;border:2px solid #89caff;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer;z-index:40}
+    .askBtn img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+    .ask{position:fixed;right:18px;bottom:92px;width:340px;max-width:92vw;background:#0f1422;color:#e8f0ff;border:1px solid #1e2a44;border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.35);overflow:hidden;display:none;z-index:40}
+    .askHeader{padding:10px 12px;background:linear-gradient(135deg,#0f1a30,#0a1222);display:flex;align-items:center;gap:10px;border-bottom:1px solid #1e2a44}
+    .askHeader img{width:32px;height:32px;border-radius:50%}
+    .askBody{max-height:50vh;overflow:auto;padding:10px}
+    .bubble{margin:6px 0;padding:10px 12px;border-radius:12px;max-width:90%}
+    .me{background:#21324a;margin-left:auto}
+    .sp{background:#162234;border:1px solid #22324a}
+    .askFoot{display:flex;gap:8px;padding:10px;background:#0d1525;border-top:1px solid #1e2a44}
+    .askFoot input{flex:1;border-radius:10px;border:1px solid #283854;background:#101c33;color:#e8f0ff;padding:10px}
+    .askFoot button{border:none;border-radius:10px;background:#87cefa;color:#001a2b;font-weight:800;padding:10px 12px;cursor:pointer}
+
+    /* Parent mode */
+    .parentToggle{margin-left:8px}
+    .parentPanel{display:none}
+    .parentPanel.show{display:block}
+    #pie{width:100%;max-width:420px;height:260px;border:1px solid var(--line);border-radius:12px;background:#f8fbff}
+
+    /* Dev tests */
+    #tests{display:none;margin-top:10px}
+    #tests pre{white-space:pre-wrap;background:#f7fbff;border:1px solid #e3eefc;border-radius:10px;padding:10px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>💸 Money Master Jr</h1>
+      <div class="muted">Earn coins with jobs, buy fun items, invest in assets, learn skills — and save to reach your goal! (Ask‑Spencer 🐯 built‑in)</div>
+    </div>
+    <div>
+      <label class="muted parentToggle"><input type="checkbox" id="parentChk"/> Parent Mode</label>
+      <button id="resetBtn" class="btn small">Reset</button>
+    </div>
+  </header>
+
+  <div class="grid card">
+    <div class="pane">
+      <div class="bank">
+        <div class="pig" aria-hidden="true"></div>
+        <div class="meter" title="Piggy bank fill"><div id="fill" style="width:0%"></div></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>Coins</b><div class="big" id="coins">0</div></div>
+        <div class="stat"><b>Goal</b><div class="big"><span id="goalName">Bike</span> <span id="goalCost">100</span>🪙</div></div>
+        <div class="stat"><b>Saved</b><div class="big" id="saved">0</div></div>
+        <div class="stat"><b>Passive</b><div class="big" id="passive">0/s</div></div>
+      </div>
+
+      <div class="jobs">
+        <div class="job"><div>🪴 Water plants</div><div class="muted">+5🪙</div><button class="btn work small" data-earn="5">Do job</button></div>
+        <div class="job"><div>📮 Deliver mail</div><div class="muted">+8🪙</div><button class="btn work small" data-earn="8">Do job</button></div>
+        <div class="job"><div>🐶 Walk dog</div><div class="muted">+10🪙</div><button class="btn work small" data-earn="10">Do job</button></div>
+        <div class="job"><div>🧹 Tidy room</div><div class="muted">+6🪙</div><button class="btn work small" data-earn="6">Do job</button></div>
+        <div class="job"><div>🍽️ Set table</div><div class="muted">+4🪙</div><button class="btn work small" data-earn="4">Do job</button></div>
+        <div class="job"><div>📚 Read 10 mins</div><div class="muted">+7🪙</div><button class="btn work small" data-earn="7">Do job</button></div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+        <button id="saveBtn" class="btn save">Save 10🪙 to Piggy Bank</button>
+        <button id="shopBtn" class="btn shop">Open Shop</button>
+        <button id="assetsBtn" class="btn primary">Assets & Skills</button>
+      </div>
+      <div class="muted" style="margin-top:6px">Tip: Savings are seeds. Assets and skills make forests.</div>
+
+      <div class="cols" id="economy" style="margin-top:12px;display:none">
+        <div class="box">
+          <h3>Assets (earn while you rest) 🏭</h3>
+          <div id="assets"></div>
+        </div>
+        <div class="box">
+          <h3>Skills (boost your assets) 🧠</h3>
+          <div id="skills"></div>
+        </div>
+      </div>
+
+      <div class="box" style="margin-top:12px">
+        <h3>Badges</h3>
+        <div id="badges" class="badges"></div>
+      </div>
+
+    </div>
+
+    <div class="pane" id="shopPane" hidden>
+      <h3 style="margin:6px 0 10px">Toy Shop 🎁</h3>
+      <div class="shop" id="shop"></div>
+      <div class="muted" style="margin-top:6px">Spending is fun — but don’t forget to save for your goal!</div>
+    </div>
+
+    <div class="pane parentPanel" id="parentPanel">
+      <h3>Parent Mode</h3>
+      <canvas id="pie" width="420" height="260"></canvas>
+      <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">
+        <button id="exportBtn" class="btn small">Download Report Card</button>
+        <div class="muted">Ratios this session · Ask at dinner: “What asset earned while you played?”</div>
+      </div>
+    </div>
+  </div>
+
+  <section id="tests" class="pane card">
+    <h3>Developer Tests</h3>
+    <pre id="testOutput"></pre>
+  </section>
+
+  <footer class="muted" style="text-align:center;margin-top:14px">Made for curious minds. Progress stays in your browser.</footer>
+</div>
+
+<div id="toast" class="toast">Saved!</div>
+
+<!-- Ask‑Spencer widget (floating) -->
+<button class="askBtn" id="askBtn" title="Ask Spencer about money">
+  <img id="spencerImg" alt="Spencer" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Ctext y='52' x='8' font-size='52'%3E%F0%9F%90%AF%3C/text%3E%3C/svg%3E"/>
+</button>
+<div class="ask" id="ask">
+  <div class="askHeader"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Ctext y='52' x='8' font-size='52'%3E%F0%9F%90%AF%3C/text%3E%3C/svg%3E"/><div><b>Spencer Aurelius</b><div class="muted" style="font-size:12px">Your money mentor</div></div></div>
+  <div class="askBody" id="askBody"></div>
+  <div class="askFoot"><input id="askInput" placeholder="Ask about money… e.g. What is an asset?"/><button id="askSend">Ask</button></div>
+</div>
+
+<script>
+'use strict';
+(function(){
+// ====== Audio
+const AC=new (window.AudioContext||window.webkitAudioContext)();
+function beep(f=600,d=.08,type='sine',v=.15){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.value=v;const t=AC.currentTime;o.start(t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.stop(t+d)}
+
+// ====== State & Persistence
+const S=JSON.parse(localStorage.getItem('mmjr_state')||'{}');
+let coins=S.coins||0, saved=S.saved||0, goalIndex=S.goalIndex||0;
+let spentSess=0, savedSess=0, investedSess=0; // session stats for parent chart
+const goals=[{name:'Bike',cost:100},{name:'Skateboard',cost:150},{name:'Tablet',cost:220},{name:'Puppy Fund',cost:300}];
+
+// Base toy catalog with unlock gates
+const BASE_CATALOG=Object.freeze([
+  {emoji:'🛴',name:'Scooter Sticker',price:12,minCoins:0},
+  {emoji:'🧸',name:'Teddy',price:20,minCoins:0},
+  {emoji:'🍦',name:'Ice Cream',price:8,minCoins:0},
+  {emoji:'🎨',name:'Paint Set',price:25,minCoins:10},
+  {emoji:'🪀',name:'Yo‑yo',price:15,minCoins:5},
+  {emoji:'🎲',name:'Board Game',price:30,minCoins:12}
+]);
+
+// Assets & Skills (v1.3)
+const ASSET_DEF=[
+  {id:'lemonade',name:'Lemonade Stand',cost:50, basePerSec:0.2, upkeep:0.00, skill:'sales'},
+  {id:'etsy',    name:'Sticker Shop',   cost:80, basePerSec:0.25,upkeep:0.00, skill:'design'}
+];
+const SKILL_DEF=[
+  {id:'sales', name:'Storytelling', cost:30, boosts:{lemonade:0.20}},
+  {id:'design',name:'Design Basics',cost:35, boosts:{etsy:0.15}}
+];
+let assets=JSON.parse(localStorage.getItem('mmjr_assets')||'{}'); // {id:{lvl}}
+let skills=JSON.parse(localStorage.getItem('mmjr_skills')||'{}'); // {id:true}
+let badges=JSON.parse(localStorage.getItem('mmjr_badges')||'[]'); // ['Saver','Builder','Investor']
+
+// ====== DOM helpers
+const $=q=>document.querySelector(q);
+const coinsEl=$('#coins'), savedEl=$('#saved'), fillEl=$('#fill');
+const goalName=$('#goalName'), goalCost=$('#goalCost'), toast=$('#toast');
+const shopEl=$('#shop'), assetsEl=$('#assets'), skillsEl=$('#skills'), badgesEl=$('#badges');
+const passiveEl=$('#passive');
+
+function persist(){
+  localStorage.setItem('mmjr_state',JSON.stringify({coins,saved,goalIndex}));
+  localStorage.setItem('mmjr_assets',JSON.stringify(assets));
+  localStorage.setItem('mmjr_skills',JSON.stringify(skills));
+  localStorage.setItem('mmjr_badges',JSON.stringify(badges));
+}
+
+function update(){
+  coinsEl.textContent=Math.floor(coins);
+  savedEl.textContent=saved;
+  const g=goals[goalIndex];
+  goalName.textContent=g.name; goalCost.textContent=g.cost;
+  fillEl.style.width=Math.min(100,Math.round((saved/g.cost)*100))+'%';
+  passiveEl.textContent = passivePerSec().toFixed(2)+'/s';
+  persist();
+}
+function toastMsg(txt,color){ toast.textContent=txt; toast.style.background=color||'#000c'; toast.classList.add('show'); setTimeout(()=>toast.classList.remove('show'),1100) }
+function earn(n){ coins+=n; beep(900,.06,'sine',.12); update(); renderShop(); checkBadges(); }
+function saveAmt(n){ if(coins<n) return toastMsg('Not enough coins!','#a00c'); coins-=n; saved+=n; savedSess+=n; beep(550,.09,'triangle',.18); update(); checkGoal(); renderShop(); checkBadges(); }
+function spend(n,name){ if(coins<n) return toastMsg('Need '+n+'🪙','#a00c'); coins-=n; spentSess+=n; beep(300,.08,'sawtooth',.12); update(); toastMsg('Bought: '+name,'#064'); renderShop(); checkBadges(); }
+function investSpend(n,desc){ if(coins<n) return false; coins-=n; investedSess+=n; update(); checkBadges(); return true }
+function checkGoal(){ const g=goals[goalIndex]; if(saved>=g.cost){ beep(880,.2,'sine',.25); beep(660,.2,'sine',.2); toastMsg('Goal reached! '+g.name+' 🎉','#0a6'); saved=0; goalIndex=(goalIndex+1)%goals.length; update() } }
+
+// ====== Catalog
+function getCatalog(){
+  const override = window.SHOP_ITEMS_OVERRIDE;
+  const src = Array.isArray(override) ? override : BASE_CATALOG;
+  const norm = []; const seen=new Set();
+  for(const raw of src){ if(!raw||typeof raw!=='object') continue; const name=String(raw.name||'').trim(); const emoji=String(raw.emoji||'').trim()||'🧩'; const price=Math.max(0,Math.floor(Number(raw.price))); const minCoins=Math.max(0,Math.floor(Number(raw.minCoins||0))); if(!name||!Number.isFinite(price)) continue; const key=name.toLowerCase(); if(seen.has(key)) continue; seen.add(key); norm.push({emoji,name,price,minCoins}); }
+  return norm;
+}
+function renderShop(){
+  shopEl.innerHTML='';
+  const catalog = getCatalog().filter(it=> coins>=it.minCoins).sort((a,b)=>a.price-b.price);
+  if(catalog.length===0){ const d=document.createElement('div'); d.className='emptyShop'; d.textContent='No items available yet. Earn or save a few more coins to unlock the shop!'; shopEl.appendChild(d); return; }
+  for(const it of catalog){ const d=document.createElement('div'); d.className='item'; d.innerHTML=`<div style="font-size:30px">${it.emoji}</div><div>${it.name}</div><div class="price">${it.price}🪙</div><button class="btn shop small">Buy</button>`; d.querySelector('button').addEventListener('click',()=>spend(it.price,it.name)); shopEl.appendChild(d); }
+}
+
+// ====== Assets & Skills rendering
+function passivePerSec(){
+  let per=0;
+  for(const a of ASSET_DEF){ const lvl=(assets[a.id]?.lvl)||0; if(!lvl) continue; let boost=1; // skills boost
+    for(const s of SKILL_DEF){ if(skills[s.id] && s.boosts[a.id]) boost += s.boosts[a.id]; }
+    per += lvl * a.basePerSec * boost;
+  }
+  return per;
+}
+
+function renderAssets(){
+  assetsEl.innerHTML='';
+  for(const a of ASSET_DEF){
+    const lvl=(assets[a.id]?.lvl)||0;
+    const income = ((lvl||1) * a.basePerSec * (1 + (skills[a.skill]? (SKILL_DEF.find(s=>s.id===a.skill).boosts[a.id]||0):0))).toFixed(2);
+    const row=document.createElement('div'); row.className='asset';
+    row.innerHTML=`<div><b>${a.name}</b><br/><small>Level ${lvl} · ${(a.basePerSec).toFixed(2)}/s base · Skill: ${a.skill}</small></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn small" data-act="buy" data-id="${a.id}">Buy (${a.cost}🪙)</button>
+      <button class="btn small" data-act="upgrade" data-id="${a.id}">Upgrade (+${(a.basePerSec).toFixed(2)}/s)</button>
+    </div>`;
+    row.querySelector('[data-act=buy]').addEventListener('click',()=>{
+      if((assets[a.id]?.lvl)||0){ toastMsg('Already own this asset','#335'); return; }
+      if(investSpend(a.cost,'Buy '+a.name)){ assets[a.id]={lvl:1}; toastMsg('Asset acquired: '+a.name,'#064'); renderAssets(); update(); }
+    });
+    row.querySelector('[data-act=upgrade]').addEventListener('click',()=>{
+      if(!assets[a.id]){ toastMsg('Buy it first','#335'); return; }
+      const price = Math.floor(a.cost * (assets[a.id].lvl+1)*0.6); // simple scale
+      if(investSpend(price,'Upgrade '+a.name)){ assets[a.id].lvl+=1; toastMsg('Upgraded '+a.name,'#064'); renderAssets(); update(); }
+    });
+    assetsEl.appendChild(row);
+  }
+}
+
+function renderSkills(){
+  skillsEl.innerHTML='';
+  for(const s of SKILL_DEF){
+    const owned=!!skills[s.id];
+    const boosts = Object.entries(s.boosts).map(([aid,v])=>`${ASSET_DEF.find(a=>a.id===aid)?.name||aid}: +${Math.round(v*100)}%`).join(', ');
+    const row=document.createElement('div'); row.className='skill';
+    row.innerHTML=`<div><b>${s.name}</b><br/><small>Boosts: ${boosts}</small></div>
+      <button class="btn small" ${owned?'disabled':''} data-sid="${s.id}">${owned?'Owned':'Learn ('+s.cost+'🪙)'}</button>`;
+    row.querySelector('button').addEventListener('click',()=>{
+      if(owned) return; if(investSpend(s.cost,'Learn '+s.name)){ skills[s.id]=true; toastMsg('Learned '+s.name,'#064'); renderSkills(); renderAssets(); update(); }
+    });
+    skillsEl.appendChild(row);
+  }
+}
+
+// Passive income tick
+let lastTick=performance.now();
+function tick(){
+  const now=performance.now();
+  const dt=Math.min(1, (now-lastTick)/1000); // seconds cap
+  lastTick=now;
+  const per=passivePerSec();
+  if(per>0){ coins += per*dt; }
+  update();
+  requestAnimationFrame(tick);
+}
+
+// Badges
+function addBadge(name){ if(!badges.includes(name)){ badges.push(name); toastMsg('Badge earned: '+name,'#0a6'); renderBadges(); persist(); } }
+function checkBadges(){ if(saved>=50) addBadge('Saver Lv1'); if(Object.keys(assets).length>=1) addBadge('Builder'); if(Object.keys(skills).length>=1) addBadge('Learner'); if(passivePerSec()>=0.5) addBadge('Investor Lv1'); }
+function renderBadges(){ badgesEl.innerHTML=''; badges.forEach(b=>{ const el=document.createElement('span'); el.className='badge'; el.textContent=b; badgesEl.appendChild(el); }); }
+
+// Parent Mode (pie chart + export)
+const pie=$('#pie'); const pctx=pie.getContext('2d');
+function drawPie(){
+  const total = Math.max(1, spentSess+savedSess+investedSess);
+  const data=[spentSess/total, savedSess/total, investedSess/total];
+  const colors=['#fca5a5','#93c5fd','#6ee7b7'];
+  pctx.clearRect(0,0,pie.width,pie.height);
+  let start= -Math.PI/2; const cx=pie.width/2, cy=pie.height/2, r=Math.min(cx,cy)-20;
+  data.forEach((v,i)=>{ const end=start+v*2*Math.PI; pctx.beginPath(); pctx.moveTo(cx,cy); pctx.arc(cx,cy,r,start,end); pctx.closePath(); pctx.fillStyle=colors[i]; pctx.fill(); start=end; });
+  // legend
+  const labels=['Spend','Save','Invest'];
+  labels.forEach((lbl,i)=>{ pctx.fillStyle='#223'; pctx.font='14px Arial'; pctx.fillText(lbl+': '+Math.round(data[i]*100)+'%', 20, 26+i*18); });
+}
+function exportReport(){
+  // assemble a simple report card canvas merge
+  const c=document.createElement('canvas'); c.width=900; c.height=470; const ctx=c.getContext('2d');
+  ctx.fillStyle='#f8fbff'; ctx.fillRect(0,0,c.width,c.height);
+  ctx.fillStyle='#223'; ctx.font='700 28px Arial'; ctx.fillText('Money Master Jr — Report Card', 24, 42);
+  ctx.font='16px Arial'; ctx.fillText('Coins: '+Math.floor(coins),24,74);
+  ctx.fillText('Saved: '+saved,24,96);
+  ctx.fillText('Badges: '+(badges.join(', ')||'—'),24,118);
+  // embed pie
+  drawPie(); // make sure current
+  ctx.drawImage(pie, 450, 40, 400, 260);
+  const url=c.toDataURL('image/png'); const a=document.createElement('a'); a.href=url; a.download='money-master-report.png'; a.click();
+}
+
+// Wire UI
+Array.from(document.querySelectorAll('[data-earn]')).forEach(btn=> btn.addEventListener('click',()=>earn(parseInt(btn.dataset.earn,10))));
+$('#saveBtn').addEventListener('click',()=>saveAmt(10));
+$('#shopBtn').addEventListener('click',()=>{ const pane=$('#shopPane'); pane.hidden=!pane.hidden });
+$('#assetsBtn').addEventListener('click',()=>{ const el=$('#economy'); el.style.display = el.style.display==='none'?'grid':'none'; });
+$('#resetBtn').addEventListener('click',()=>{ if(confirm('Reset your coins and savings (keeps badges)?')){ coins=0; saved=0; goalIndex=0; spentSess=0; savedSess=0; investedSess=0; assets={}; skills={}; update(); renderShop(); renderAssets(); renderSkills(); renderBadges(); drawPie(); } });
+$('#parentChk').addEventListener('change',e=>{ $('#parentPanel').classList.toggle('show', e.target.checked); drawPie(); });
+$('#exportBtn').addEventListener('click',exportReport);
+
+update(); renderShop(); renderAssets(); renderSkills(); renderBadges(); drawPie();
+requestAnimationFrame(tick);
+
+// ====== Ask‑Spencer
+const ask=$('#ask'), askBtn=$('#askBtn'), askBody=$('#askBody'), askInput=$('#askInput');
+$('#askSend').addEventListener('click',askSubmit);
+askInput.addEventListener('keydown',e=>{ if(e.key==='Enter'){ askSubmit() } });
+askBtn.addEventListener('click',()=>{ ask.style.display = (ask.style.display==='block') ? 'none':'block'; if(ask.style.display==='block' && !askBody.dataset.greet){ spencerSay("Hey there! I’m Spencer. Ask me about money — try ‘What is an asset?’"); askBody.dataset.greet='1'; } });
+function meSay(txt){ const b=document.createElement('div'); b.className='bubble me'; b.textContent=txt; askBody.appendChild(b); askBody.scrollTop=askBody.scrollHeight }
+function spencerSay(txt){ const b=document.createElement('div'); b.className='bubble sp'; b.textContent=txt; askBody.appendChild(b); askBody.scrollTop=askBody.scrollHeight }
+function askSubmit(){ const q=askInput.value.trim(); if(!q) return; meSay(q); askInput.value=''; const a = answer(q.toLowerCase()); setTimeout(()=>spencerSay(a),180) }
+const KB={ asset:"An asset is something you own that can give you coins even when you rest.", liability:"A liability takes coins away over time.", saving:"Saving means keeping some coins safe for your future goal.", invest:"Investing uses coins to build machines or skills that make more coins later.", interest:"Interest is extra coins you get for letting your money help someone else for a while.", compound:"Compounding means growth on top of growth.", budget:"A budget gives each coin a job.", skill:"Skills are powers you learn that make your assets earn faster.", system:"A system is a few things working together so money can grow while you’re busy.", opportunity:"Opportunity cost: choosing one thing means not choosing another.", emergency:"An emergency fund is a little pile of coins for surprises.", goal:"Pick a clear goal. Money loves purpose!" };
+function answer(q){ for(const k of Object.keys(KB)) if(q.includes(k)) return KB[k]; if(q.match(/how (do|to) (make|get) more money/)){ if(coins<20 && saved<20) return "Do a few jobs, then save 10🪙 chunks. Next, buy a small asset that pays you back again and again."; if(saved>=20) return "Great saving! Try investing some into a tiny asset. Reinvest the profits to grow faster."; return "Mix your methods: work a bit, save a bit, then invest in an asset that fits you."; } if(q.match(/what should i buy|what to buy/)) return "Needs, then goal. For balance try 50/30/20: save 50%, spend 30%, invest 20%."; if(q.includes('rich')||q.includes('millionaire')) return "Rich minds build assets and skills. They spend on tools that help them create more."; if(q.includes('save')&&q.includes('how')) return "Save a little every time you earn. Small + steady beats big + rarely."; if(q.includes('invest')&&q.includes('how')) return "Pick a tiny asset. Watch it earn. Reinvest the profit. That’s compounding!"; return "Good question! Try: What is an asset? Why save? How do I multiply money?"; }
+
+// ===== Dev tests (toggle with window.SHOW_TESTS=true)
+(function devTests(){
+  const out=[]; const assert=(c,m)=>out.push((c?'✅ ':'❌ ')+m);
+  assert(Array.isArray(BASE_CATALOG),'BASE_CATALOG is array');
+  assert(Array.isArray(ASSET_DEF)&&ASSET_DEF.length>=2,'Assets defined');
+  assert(Array.isArray(SKILL_DEF)&&SKILL_DEF.length>=2,'Skills defined');
+  // simulate passive calc
+  const oldA=assets, oldS=skills; assets={lemonade:{lvl:2}}; skills={sales:true}; const per=passivePerSec(); assets=oldA; skills=oldS; assert(per>0,'Passive income computes');
+  if(window.SHOW_TESTS){ $('#tests').style.display='block'; $('#testOutput').textContent=out.join('\n'); }
+})();
+
+})();
+</script>
+</body>
+</html>
